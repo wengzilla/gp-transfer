@@ -1,5 +1,6 @@
 import { DirectSecp256k1HdWallet } from "@cosmjs/proto-signing";
-import { SigningStargateClient, coin, StargateClient } from "@cosmjs/stargate";
+import { SigningStargateClient, coin, QueryClient, setupStakingExtension } from "@cosmjs/stargate";
+import { Tendermint37Client } from "@cosmjs/tendermint-rpc";
 import * as dotenv from "dotenv";
 
 // Load environment variables
@@ -61,12 +62,19 @@ async function queryDelegations(
   address: string
 ): Promise<DelegationInfo[]> {
   try {
-    const client = await StargateClient.connect(rpc);
+    // Create Tendermint client
+    const tmClient = await Tendermint37Client.connect(rpc);
 
-    const response = await (client as any).staking.delegatorDelegations(address);
+    // Create QueryClient with staking extension
+    const queryClient = QueryClient.withExtensions(tmClient, setupStakingExtension);
+
+    // Query delegations
+    const response = await queryClient.staking.delegatorDelegations(address);
+
+    // Disconnect
+    tmClient.disconnect();
 
     if (!response.delegationResponses || response.delegationResponses.length === 0) {
-      client.disconnect();
       return [];
     }
 
@@ -76,7 +84,6 @@ async function queryDelegations(
       denom: delegation.balance?.denom || '',
     }));
 
-    client.disconnect();
     return delegations;
   } catch (error) {
     console.log(`    Error querying delegations: ${error}`);
@@ -90,9 +97,18 @@ async function queryUnbondingDelegations(
   address: string
 ): Promise<any[]> {
   try {
-    const client = await StargateClient.connect(rpc);
-    const response = await (client as any).staking.delegatorUnbondingDelegations(address);
-    client.disconnect();
+    // Create Tendermint client
+    const tmClient = await Tendermint37Client.connect(rpc);
+
+    // Create QueryClient with staking extension
+    const queryClient = QueryClient.withExtensions(tmClient, setupStakingExtension);
+
+    // Query unbonding delegations
+    const response = await queryClient.staking.delegatorUnbondingDelegations(address);
+
+    // Disconnect
+    tmClient.disconnect();
+
     return response.unbondingResponses || [];
   } catch (error) {
     console.log(`    No unbonding delegations found`);
@@ -158,7 +174,7 @@ async function unstakeFromChain(
     const [account] = await wallet.getAccounts();
     console.log(`    Address: ${account.address}`);
 
-    // Query all current delegations first (using read-only client)
+    // Query all current delegations first
     const delegations = await queryDelegations(chainConfig.rpc, account.address);
 
     if (delegations.length === 0) {
