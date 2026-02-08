@@ -1,0 +1,30 @@
+{
+  "name": "gp-mint",
+  "version": "1.0.0",
+  "description": "",
+  "main": "index.js",
+  "scripts": {
+    "test": "echo \"Error: no test specified\" && exit 1",
+    "claim": "ts-node claim-multiple-wallets.ts",
+    "consolidate": "ts-node consolidate-gp-nfts.ts",
+    "query": "ts-node query-gp-nfts.ts",
+    "unstake": "ts-node script.ts",
+    "build": "tsc",
+    "start": "ts-node"
+  },
+  "author": "",
+  "license": "ISC",
+  "dependencies": {
+    "@cosmjs/proto-signing": "^0.38.1",
+    "@cosmjs/stargate": "^0.38.1",
+    "@terra-money/terra.js": "^3.1.5",
+    "axios": "^0.27.2",
+    "cosmjs-types": "^0.11.0",
+    "dotenv": "^17.2.4"
+  },
+  "devDependencies": {
+    "@types/node": "^25.2.2",
+    "ts-node": "^10.9.2",
+    "typescript": "^5.9.3"
+  }
+}

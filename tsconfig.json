@@ -1,0 +1,12 @@
+{
+  "compilerOptions": {
+    "target": "es5",
+    "module": "commonjs",
+    "sourceMap": true,
+    "outDir": "out",
+    "esModuleInterop": true,
+    "lib": ["es2015"],
+    "resolveJsonModule": true
+  },
+  "include": ["*.ts", "abis/*.json", "configs/*.json"]
+}
